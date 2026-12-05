@@ -43,11 +43,8 @@ const styles = StyleSheet.create({
   // Feature / notes rows inside a property card
   groupLabel: { fontFamily: 'Helvetica-Bold', fontSize: 8, marginTop: 7, marginBottom: 2 },
   featureRow: { flexDirection: 'row', marginBottom: 2 },
-  featureName: { width: 92, fontSize: 8 },
+  featureName: { width: 110, fontSize: 8 },
   featureNotes: { flex: 1, fontSize: 8, color: MUTED },
-  bullet: { flexDirection: 'row', marginBottom: 1.5 },
-  bulletDot: { width: 8, fontSize: 8, color: NAVY },
-  bulletText: { flex: 1, fontSize: 8 },
   customTitle: { fontFamily: 'Helvetica-Bold', fontSize: 8 },
   customNote: { fontSize: 8, color: MUTED, marginBottom: 3 },
   // Services
@@ -152,20 +149,14 @@ function FeatureList({ features }: { features: Feature[] }) {
   )
 }
 
-function NotesGroup({ label, notes }: { label: string; notes?: string[] }) {
-  const list = cleanList(notes)
-  if (!list.length) return null
-  return (
-    <>
-      <Text style={styles.groupLabel}>{label}</Text>
-      {list.map((n, i) => (
-        <View key={i} style={styles.bullet}>
-          <Text style={styles.bulletDot}>•</Text>
-          <Text style={styles.bulletText}>{n}</Text>
-        </View>
-      ))}
-    </>
-  )
+function roomRows(groups: { label: string; notes?: string[] }[]): Feature[] {
+  return groups.flatMap((g) => {
+    const list = cleanList(g.notes)
+    return list.map((note, i) => ({
+      label: list.length > 1 ? `${g.label} ${i + 1}` : g.label,
+      notes: note,
+    }))
+  })
 }
 
 function CustomNotesList({ items }: { items?: CustomNote[] }) {
@@ -246,10 +237,7 @@ function PropertyCard({
     <View style={styles.card} wrap={false}>
       <Text style={styles.cardHead}>{title}</Text>
       <View style={styles.cardBody}>
-        <FeatureList features={features} />
-        {bedroomBathroomGroups.map((g) => (
-          <NotesGroup key={g.label} label={g.label} notes={g.notes} />
-        ))}
+        <FeatureList features={[...features, ...roomRows(bedroomBathroomGroups)]} />
         <CustomNotesList items={details?.customNotes} />
       </View>
     </View>
@@ -277,7 +265,7 @@ export function RemovalsQuotationPdfDocument({ quotation }: { quotation: Removal
 
   // Logistics (operational) fields
   const logisticsFields = [
-    { label: 'Vans', value: quotation.numberOfVans },
+    { label: 'Vans', value: quotation.numberOfVans, note: '(Full-size Luton with Taillift)' },
     { label: 'Crew members', value: quotation.crewMembers },
   ].filter((f) => has(f.value))
 
@@ -290,10 +278,10 @@ export function RemovalsQuotationPdfDocument({ quotation }: { quotation: Removal
   const fromFeat = fromFeatures(from)
   const toFeat = toFeatures(to)
   const fromGroups = [
-    { label: 'Upstairs bedrooms', notes: from?.upstairsBedroomNotes },
-    { label: 'Downstairs bedrooms', notes: from?.downstairsBedroomNotes },
-    { label: 'Upstairs bathrooms', notes: from?.upstairsBathroomNotes },
-    { label: 'Downstairs bathrooms', notes: from?.downstairsBathroomNotes },
+    { label: 'Upstairs bedroom', notes: from?.upstairsBedroomNotes },
+    { label: 'Downstairs bedroom', notes: from?.downstairsBedroomNotes },
+    { label: 'Upstairs bathroom', notes: from?.upstairsBathroomNotes },
+    { label: 'Downstairs bathroom', notes: from?.downstairsBathroomNotes },
   ]
   const fromHasProperty = propertyHasContent(
     fromFeat,
@@ -379,7 +367,10 @@ export function RemovalsQuotationPdfDocument({ quotation }: { quotation: Removal
               {!!logisticsFields.length && (
                 <View style={styles.col}>
                   {logisticsFields.map((f) => (
-                    <Field key={f.label} label={f.label} value={f.value} />
+                    <View key={f.label}>
+                      <Field label={f.label} value={f.value} />
+                      {'note' in f && !!f.note && <Text style={{ ...styles.descriptor, marginTop: -1.5, marginBottom: 4 }}>{f.note}</Text>}
+                    </View>
                   ))}
                 </View>
               )}
