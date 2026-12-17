@@ -39,7 +39,23 @@ export default function LoginPage() {
       await login(email.trim(), password)
       navigate('/', { replace: true })
     } catch (err) {
-      setError('Invalid email or password.')
+      const message = err instanceof Error ? err.message : ''
+      const code = message.match(/auth\/[a-z-]+/)?.[0]
+      const messages: Record<string, string> = {
+        'auth/invalid-credential': 'Invalid email or password.',
+        'auth/wrong-password': 'Invalid email or password.',
+        'auth/user-not-found': 'Invalid email or password.',
+        'auth/invalid-email': 'Enter a valid email address.',
+        'auth/network-request-failed': 'Cannot reach the authentication service. Check your connection and try again.',
+        'auth/too-many-requests': 'Too many login attempts. Please try again later.',
+        'auth/user-disabled': 'This account has been disabled. Contact your administrator.',
+        'auth/unauthorized-domain': 'This domain is not authorized for Firebase authentication. Contact your administrator.',
+      }
+      setError(code
+        ? messages[code] ?? `Sign-in failed (${code}). Contact your administrator.`
+        : message.startsWith('Login timeout')
+          ? 'Sign-in timed out while loading your account. Please try again.'
+          : 'Unable to sign in. Please try again.')
       setLoading(false)
     }
   }

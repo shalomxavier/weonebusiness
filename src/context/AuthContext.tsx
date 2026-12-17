@@ -42,6 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null)
   // Use ref to communicate between listener and login function
   const loginResolveRef = useRef<(() => void) | null>(null)
+  const loadedUserRef = useRef<AuthUser | null>(null)
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
@@ -56,8 +57,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch {
           // fall back to Firebase Auth displayName
         }
+        loadedUserRef.current = base
         setUser(base)
       } else {
+        loadedUserRef.current = null
         setUser(null)
       }
       setLoading(false)
@@ -74,7 +77,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (email: string, password: string): Promise<void> => {
     setError(null)
     try {
-      await signInWithEmailAndPassword(auth, email, password)
+      const credential = await signInWithEmailAndPassword(auth, email, password)
+      if (loadedUserRef.current?.uid === credential.user.uid) return
       // Wait for the auth state listener to complete (it calls loginResolveRef when done)
       await new Promise<void>((resolve, reject) => {
         const timeout = setTimeout(() => {
