@@ -1,6 +1,16 @@
-import { Document, Image, Page, Path, Rect, StyleSheet, Svg, Text, View } from '@react-pdf/renderer'
+import { Document, Font, Image, Page, Path, Rect, StyleSheet, Svg, Text, View } from '@react-pdf/renderer'
+import googleSansRegular from '@fontsource/google-sans/files/google-sans-latin-400-normal.woff?url'
+import googleSansBold from '@fontsource/google-sans/files/google-sans-latin-700-normal.woff?url'
 import { DEFAULT_INCLUDED_SERVICES, INCLUDED_SERVICE_DETAILS, MovingFromDetails, MovingToDetails, RemovalsQuotationRecord, REMOVALS_QUOTATION_COMPANY_DETAILS, CustomNote } from './NewDocumentModal'
 import logo from '../assets/we-one-logo-since2016-navy.png'
+
+Font.register({
+  family: 'Google Sans',
+  fonts: [
+    { src: googleSansRegular, fontWeight: 400 },
+    { src: googleSansBold, fontWeight: 700 },
+  ],
+})
 
 const NAVY = '#12355B'
 const BORDER = '#C6D0DC'
@@ -8,25 +18,25 @@ const TINT = '#EEF2F7'
 const MUTED = '#5D7088'
 
 const styles = StyleSheet.create({
-  page: { paddingVertical: 28, paddingHorizontal: 30, fontFamily: 'Helvetica', fontSize: 8.5, color: NAVY },
+  page: { paddingVertical: 28, paddingHorizontal: 30, fontFamily: 'Google Sans', fontWeight: 400, fontSize: 8.5, color: NAVY },
   // Header
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1 solid ${NAVY}`, paddingBottom: 8 },
-  brand: { fontFamily: 'Helvetica-Bold', fontSize: 30, lineHeight: 1.2, minHeight: 38, flexShrink: 0, letterSpacing: 1 },
-  brandSub: { fontFamily: 'Helvetica-Bold', fontSize: 10, lineHeight: 1.4, marginTop: 4 },
+  brand: { fontFamily: 'Google Sans', fontWeight: 700, fontSize: 30, lineHeight: 1.2, minHeight: 38, flexShrink: 0, letterSpacing: -0.8 },
+  brandSub: { fontFamily: 'Google Sans', fontWeight: 700, fontSize: 10, lineHeight: 1.4, marginTop: 4 },
   brandTag: { color: MUTED, fontSize: 8, lineHeight: 1.4, marginTop: 3 },
   logo: { width: 104, height: 64, objectFit: 'contain' },
   // Title + metadata
   titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: 14 },
-  title: { fontFamily: 'Helvetica-Bold', fontSize: 19, lineHeight: 1.2, minHeight: 26, flexShrink: 0 },
+  title: { fontFamily: 'Google Sans', fontWeight: 700, fontSize: 19, lineHeight: 1.2, minHeight: 26, flexShrink: 0 },
   titleTag: { color: MUTED, fontSize: 8.5, lineHeight: 1.4, marginTop: 5 },
   metadata: { width: 200, borderRadius: 4, overflow: 'hidden', border: `0.6 solid ${BORDER}` },
   metaRow: { flexDirection: 'row', borderBottom: `0.5 solid ${BORDER}` },
   metaRowLast: { flexDirection: 'row' },
-  metaLabel: { width: 82, paddingVertical: 4, paddingHorizontal: 7, fontSize: 7, fontFamily: 'Helvetica-Bold', backgroundColor: TINT },
+  metaLabel: { width: 82, paddingVertical: 4, paddingHorizontal: 7, fontSize: 7, fontFamily: 'Google Sans', fontWeight: 700, backgroundColor: TINT },
   metaValue: { flex: 1, paddingVertical: 4, paddingHorizontal: 7, fontSize: 8 },
   // Sections
   section: { marginTop: 16 },
-  heading: { fontFamily: 'Helvetica-Bold', fontSize: 9.5, letterSpacing: 0.6, color: NAVY, paddingBottom: 3, marginBottom: 7, borderBottom: `1 solid ${NAVY}` },
+  heading: { fontFamily: 'Google Sans', fontWeight: 700, fontSize: 9.5, letterSpacing: 0.6, color: NAVY, paddingBottom: 3, marginBottom: 7, borderBottom: `1 solid ${NAVY}` },
   // Generic label/value field
   field: { flexDirection: 'row', marginBottom: 2.5 },
   fieldLabel: { width: 96, color: MUTED, fontSize: 8 },
@@ -36,22 +46,22 @@ const styles = StyleSheet.create({
   col: { flex: 1 },
   // Card used for property / address blocks
   card: { flex: 1, borderRadius: 4, border: `0.6 solid ${BORDER}`, overflow: 'hidden' },
-  cardHead: { backgroundColor: NAVY, color: '#FFFFFF', paddingVertical: 4, paddingHorizontal: 9, fontFamily: 'Helvetica-Bold', fontSize: 8 },
+  cardHead: { backgroundColor: NAVY, color: '#FFFFFF', paddingVertical: 4, paddingHorizontal: 9, fontFamily: 'Google Sans', fontWeight: 700, fontSize: 8 },
   cardBody: { padding: 9 },
   addressLine: { fontSize: 8.5, marginBottom: 1 },
   descriptor: { fontSize: 8, color: MUTED, marginTop: 2 },
   // Feature / notes rows inside a property card
-  groupLabel: { fontFamily: 'Helvetica-Bold', fontSize: 8, marginTop: 7, marginBottom: 2 },
+  groupLabel: { fontFamily: 'Google Sans', fontWeight: 700, fontSize: 8, marginTop: 7, marginBottom: 2 },
   featureRow: { flexDirection: 'row', marginBottom: 2 },
   featureName: { width: 110, fontSize: 8 },
   featureNotes: { flex: 1, fontSize: 8, color: MUTED },
-  customTitle: { fontFamily: 'Helvetica-Bold', fontSize: 8 },
+  customTitle: { fontFamily: 'Google Sans', fontWeight: 700, fontSize: 8 },
   customNote: { fontSize: 8, color: MUTED, marginBottom: 3 },
   // Services
   servicesWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   serviceCard: { width: '31.8%', flexDirection: 'row', padding: 8, borderRadius: 4, border: `0.6 solid ${BORDER}`, backgroundColor: '#F7F9FC' },
   serviceText: { flex: 1, marginLeft: 7 },
-  serviceLabel: { fontFamily: 'Helvetica-Bold', fontSize: 7.5 },
+  serviceLabel: { fontFamily: 'Google Sans', fontWeight: 700, fontSize: 7.5 },
   serviceDesc: { fontSize: 7, color: MUTED, marginTop: 1, lineHeight: 1.35 },
   // Packing / additional
   infoRow: { flexDirection: 'row', marginBottom: 3 },
@@ -60,15 +70,15 @@ const styles = StyleSheet.create({
   // Totals
   totals: { marginTop: 16, backgroundColor: NAVY, color: '#FFFFFF', borderRadius: 5, paddingHorizontal: 14, paddingVertical: 6 },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3, fontSize: 9 },
-  grandTotal: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTop: '0.7 solid #FFFFFF', paddingTop: 6, paddingBottom: 2, marginTop: 3, fontFamily: 'Helvetica-Bold', fontSize: 11 },
+  grandTotal: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTop: '0.7 solid #FFFFFF', paddingTop: 6, paddingBottom: 2, marginTop: 3, fontFamily: 'Google Sans', fontWeight: 700, fontSize: 11 },
   grandAmount: { fontSize: 16 },
   // Closing
   thanks: { marginTop: 16, textAlign: 'center', lineHeight: 1.4, fontSize: 7.5 },
-  closingHeading: { fontFamily: 'Helvetica-Bold', fontSize: 8.5, marginBottom: 3 },
+  closingHeading: { fontFamily: 'Google Sans', fontWeight: 700, fontSize: 8.5, marginBottom: 3 },
   footer: { flexDirection: 'row', borderTop: `0.7 solid ${BORDER}`, marginTop: 12, paddingTop: 7, fontSize: 6.8, lineHeight: 1.4 },
   legal: { width: '50%', paddingRight: 12 },
   contacts: { width: '50%', paddingLeft: 12, textAlign: 'right' },
-  bold: { fontFamily: 'Helvetica-Bold' },
+  bold: { fontFamily: 'Google Sans', fontWeight: 700 },
 })
 
 // ---------- helpers ----------
@@ -124,13 +134,16 @@ const toFeatures = (d?: Partial<MovingToDetails>): Feature[] => [
 ]
 
 // ---------- small components ----------
-function Field({ label, value }: { label: string; value?: string }) {
-  if (!has(value)) return null
+function DetailRows({ rows }: { rows: { label: string; value: string }[] }) {
   return (
-    <View style={styles.field}>
-      <Text style={styles.fieldLabel}>{label}</Text>
-      <Text style={styles.fieldValue}>{clean(value)}</Text>
-    </View>
+    <>
+      {rows.map((row, index) => (
+        <View key={row.label} style={index === rows.length - 1 ? styles.metaRowLast : styles.metaRow} wrap={false}>
+          <Text style={{ ...styles.metaLabel, width: '40%', paddingVertical: 6, paddingHorizontal: 9 }}>{row.label.toUpperCase()}</Text>
+          <Text style={{ ...styles.metaValue, paddingVertical: 6, paddingHorizontal: 9 }}>{row.value}</Text>
+        </View>
+      ))}
+    </>
   )
 }
 
@@ -138,14 +151,7 @@ function FeatureList({ features }: { features: Feature[] }) {
   const visible = features.filter((f) => showFeature(f.value, f.notes))
   if (!visible.length) return null
   return (
-    <>
-      {visible.map((f) => (
-        <View key={f.label} style={styles.featureRow}>
-          <Text style={styles.featureName}>{f.label}</Text>
-          <Text style={styles.featureNotes}>{has(f.notes) ? clean(f.notes) : 'Yes'}</Text>
-        </View>
-      ))}
-    </>
+    <DetailRows rows={visible.map((f) => ({ label: f.label, value: has(f.notes) ? clean(f.notes) : 'Yes' }))} />
   )
 }
 
@@ -182,11 +188,23 @@ function ServiceIcon({ service }: { service: keyof typeof INCLUDED_SERVICE_DETAI
         <Path d="M2 7H20V23H2Z M20 13H26L30 19V23H20 M22 15H25L28 19H22Z" stroke={NAVY} strokeWidth={1.5} fill="none" />
         <Path d="M7 21A3 3 0 1 0 7 27A3 3 0 1 0 7 21 M25 21A3 3 0 1 0 25 27A3 3 0 1 0 25 21" fill="#FFFFFF" stroke={NAVY} strokeWidth={1.5} />
       </> : service === 'loadingUnloading' ? <>
-        <Path d="M5 9L16 3L27 9V23L16 29L5 23Z M5 9L16 15L27 9 M16 15V29 M10 6L22 12" stroke={NAVY} strokeWidth={1.5} fill="none" />
-      </> : <>
-        <Path d="M2 14L16 3L30 14 M6 12V28H26V12" stroke={NAVY} strokeWidth={1.5} fill="none" />
-        <Rect x={13} y={18} width={7} height={10} stroke={NAVY} strokeWidth={1.5} fill="none" />
-      </>}
+        <Path d="M3 4H7L11 25H28 M10 21H25V9H9 M16 9V14H20V9 M15 27A2 2 0 1 0 15 31A2 2 0 1 0 15 27 M25 27A2 2 0 1 0 25 31A2 2 0 1 0 25 27" stroke={NAVY} strokeWidth={1.5} fill="none" />
+      </> : service === 'equippedVans' ? <>
+        <Path d="M8 6H28V22H12V12H8Z M8 12H5L2 18V23H12 M5 14H8V18H3 M9 20H10 M12 23H28 M26 8V20" stroke={NAVY} strokeWidth={1.5} fill="none" />
+        <Path d="M7 21A2.5 2.5 0 1 0 7 26A2.5 2.5 0 1 0 7 21 M22 21A2.5 2.5 0 1 0 22 26A2.5 2.5 0 1 0 22 21" stroke={NAVY} strokeWidth={1.5} fill="#F7F9FC" />
+        <Path d="M28 20V27H31 M25 24L28 27 M27 29H31" stroke={NAVY} strokeWidth={1.5} fill="none" />
+      </> : service === 'professionalCrew' ? <>
+        <Path d="M16 3A4 4 0 1 0 16 11A4 4 0 1 0 16 3 M6 7A3 3 0 1 0 6 13A3 3 0 1 0 6 7 M26 7A3 3 0 1 0 26 13A3 3 0 1 0 26 7 M9 29V21C9 12 23 12 23 21V29Z M2 27V21C2 17 5 15 9 17 M30 27V21C30 17 27 15 23 17 M13 16L16 20L19 16 M16 20V28" stroke={NAVY} strokeWidth={1.5} fill="none" />
+      </> : service === 'removalBlankets' ? <>
+        <Rect x={5} y={4} width={22} height={24} rx={2} stroke={NAVY} strokeWidth={1.5} fill="none" />
+        <Path d="M5 22H27 M8 4L27 23 M5 10L23 28 M5 18L15 28 M16 4L27 15 M24 4L5 23 M27 10L9 28 M27 18L17 28 M16 4L5 15" stroke={NAVY} strokeWidth={1} fill="none" />
+      </> : service === 'protectiveCovers' ? <>
+        <Path d="M6 17V10C6 6 26 6 26 10V17 M6 15C2 15 2 18 3 20V26H29V20C30 18 30 15 26 15 M7 26V29 M25 26V29 M7 21H25 M11 9L9 24 M21 9L23 24 M10 4C15 2 21 3 25 5" stroke={NAVY} strokeWidth={1.5} fill="none" />
+      </> : service === 'shrinkWrapping' ? <>
+        <Path d="M6 5C6 2 16 2 16 5V25C16 28 6 28 6 25Z M6 5C6 8 16 8 16 5 M6 23C6 20 16 20 16 23 M11 1V3 M11 28V31 M16 9L28 12V28L16 25 M19 13L25 15 M19 18L25 20 M19 23L25 25" stroke={NAVY} strokeWidth={1.5} fill="none" />
+      </> : service === 'floorProtection' ? <>
+        <Path d="M3 19L15 12L29 20L17 28Z M3 23L17 31L29 23 M10 15L23 23 M10 24L23 16 M5 17V9C5 5 15 5 15 9V12 M5 9C5 12 15 12 15 9" stroke={NAVY} strokeWidth={1.5} fill="none" />
+      </> : null}
     </Svg>
   )
 }
@@ -205,17 +223,11 @@ function AddressCard({ title, details }: { title: string; details?: Details }) {
   return (
     <View style={styles.card} wrap={false}>
       <Text style={styles.cardHead}>{title}</Text>
-      <View style={styles.cardBody}>
-        {hasAny ? (
-          <>
-            {has(details?.address) && <Text style={styles.addressLine}>{clean(details?.address)}</Text>}
-            {has(details?.postcode) && <Text style={styles.addressLine}>{clean(details?.postcode)}</Text>}
-            {!!desc && <Text style={styles.descriptor}>{desc}</Text>}
-          </>
-        ) : (
-          <Text style={styles.descriptor}>Not provided</Text>
-        )}
-      </View>
+      <DetailRows rows={hasAny ? [
+        { label: 'Address', value: clean(details?.address) },
+        { label: 'Postcode', value: clean(details?.postcode) },
+        { label: 'Property', value: desc },
+      ].filter((row) => has(row.value)) : [{ label: 'Address', value: 'Not provided' }]} />
     </View>
   )
 }
@@ -236,10 +248,12 @@ function PropertyCard({
   return (
     <View style={styles.card} wrap={false}>
       <Text style={styles.cardHead}>{title}</Text>
-      <View style={styles.cardBody}>
-        <FeatureList features={[...features, ...roomRows(bedroomBathroomGroups)]} />
-        <CustomNotesList items={details?.customNotes} />
-      </View>
+      <FeatureList features={[...features, ...roomRows(bedroomBathroomGroups)]} />
+      {!!cleanCustom(details?.customNotes).length && (
+        <View style={{ ...styles.cardBody, borderTop: `0.5 solid ${BORDER}` }}>
+          <CustomNotesList items={details?.customNotes} />
+        </View>
+      )}
     </View>
   )
 }
@@ -324,7 +338,7 @@ export function RemovalsQuotationPdfDocument({ quotation }: { quotation: Removal
         {/* Header */}
         <View style={styles.header} wrap={false}>
           <View>
-            <Text style={styles.brand}>WE ONE</Text>
+            <Text style={styles.brand}>WEONE</Text>
             <Text style={styles.brandSub}>REMOVALS &amp; CLEARANCES LTD</Text>
             <Text style={styles.brandTag}>Nationwide Services on House Moves &amp; House Clearances</Text>
           </View>
@@ -365,11 +379,14 @@ export function RemovalsQuotationPdfDocument({ quotation }: { quotation: Removal
                 </View>
               )}
               {!!logisticsFields.length && (
-                <View style={styles.col}>
-                  {logisticsFields.map((f) => (
-                    <View key={f.label}>
-                      <Field label={f.label} value={f.value} />
-                      {'note' in f && !!f.note && <Text style={{ ...styles.descriptor, marginTop: -1.5, marginBottom: 4 }}>{f.note}</Text>}
+                <View style={{ flex: 1, alignSelf: 'flex-start', borderRadius: 4, overflow: 'hidden', border: `0.6 solid ${BORDER}` }}>
+                  {logisticsFields.map((f, index) => (
+                    <View key={f.label} style={index === logisticsFields.length - 1 ? styles.metaRowLast : styles.metaRow} wrap={false}>
+                      <View style={{ ...styles.metaLabel, width: '70%', paddingVertical: 6, paddingHorizontal: 9 }}>
+                        <Text>{f.label.toUpperCase()}</Text>
+                        {'note' in f && !!f.note && <Text style={{ ...styles.descriptor, fontSize: 7, fontFamily: 'Google Sans', fontWeight: 400 }}>{f.note}</Text>}
+                      </View>
+                      <Text style={{ ...styles.metaValue, paddingVertical: 6, paddingHorizontal: 9 }}>{clean(f.value)}</Text>
                     </View>
                   ))}
                 </View>
@@ -503,9 +520,9 @@ export function RemovalsQuotationPdfDocument({ quotation }: { quotation: Removal
             <Text>Waste Carrier No. {company.wasteCarrierNumber}</Text>
           </View>
           <View style={styles.contacts}>
-            <Text>{company.phone} · {company.website}</Text>
+            <Text>{company.phone.split('/')[0].trim()}</Text>
             <Text>{company.email}</Text>
-            <Text>{company.contactEmail}</Text>
+            <Text>{company.website}</Text>
           </View>
         </View>
       </Page>
