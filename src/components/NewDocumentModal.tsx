@@ -5,6 +5,7 @@ import { addDoc, collection, doc, getDocs, query, serverTimestamp, Timestamp, up
 import { db } from '../lib/firebase'
 import { useAuth } from '../context/AuthContext'
 import { INVOICE_CATEGORY_LABELS, InvoiceCategory } from './InvoiceCategoryModal'
+import { RECEIPT_CATEGORY_LABELS, ReceiptCategory } from './ReceiptCategoryModal'
 import { QUOTATION_TYPE_LABELS, QuotationType } from './QuotationTypeModal'
 
 export type DocumentType = 'quotation' | 'invoice' | 'receipt'
@@ -143,6 +144,7 @@ interface NewDocumentModalProps {
   onClose: () => void
   docType: DocumentType
   category?: InvoiceCategory | null
+  receiptCategory?: ReceiptCategory | null
   quotationType?: QuotationType | null
   onQuotationTypeChange?: (quotationType: QuotationType) => void
   editQuotation?: RemovalsQuotationRecord | null
@@ -707,6 +709,7 @@ export default function NewDocumentModal({
   onClose,
   docType,
   category,
+  receiptCategory,
   quotationType,
   onQuotationTypeChange,
   editQuotation,
@@ -837,7 +840,11 @@ export default function NewDocumentModal({
   if (!isOpen) return null
 
   const label = DOCUMENT_LABELS[docType]
-  const selectedTypeLabel = docType === 'invoice' && category ? INVOICE_CATEGORY_LABELS[category] : null
+  const selectedTypeLabel = docType === 'invoice' && category
+    ? INVOICE_CATEGORY_LABELS[category]
+    : docType === 'receipt' && receiptCategory
+      ? RECEIPT_CATEGORY_LABELS[receiptCategory]
+      : null
 
   const isNonNegativeAmount = (raw: string) => {
     if (raw.trim() === '') return false
@@ -1596,39 +1603,41 @@ export default function NewDocumentModal({
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-sm font-medium mb-1">Packing Day</label>
-                  <CustomSelect
-                    value={packingDay}
-                    onChange={setPackingDay}
-                    options={PACKING_DAY_OPTIONS}
-                    disabled={isBusy}
-                  />
-                </div>
-                {packingDay === 'different_date' && (
+              {packingRequired === 'yes' && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-sm font-medium mb-1">Packing Date</label>
-                    <DatePicker value={packingDate} onChange={setPackingDate} disabled={isBusy} />
+                    <label className="block text-sm font-medium mb-1">Packing Day</label>
+                    <CustomSelect
+                      value={packingDay}
+                      onChange={setPackingDay}
+                      options={PACKING_DAY_OPTIONS}
+                      disabled={isBusy}
+                    />
                   </div>
-                )}
-                <div>
-                  <label htmlFor="totalPackingCost" className="block text-sm font-medium mb-1">
-                    Total Packing Cost (£)
-                  </label>
-                  <input
-                    id="totalPackingCost"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={totalPackingCost}
-                    disabled={isBusy}
-                    onWheel={(e) => e.currentTarget.blur()}
-                    onChange={(e) => setTotalPackingCost(e.target.value)}
-                    className={inputClass}
-                  />
+                  {packingDay === 'different_date' && (
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Packing Date</label>
+                      <DatePicker value={packingDate} onChange={setPackingDate} disabled={isBusy} />
+                    </div>
+                  )}
+                  <div>
+                    <label htmlFor="totalPackingCost" className="block text-sm font-medium mb-1">
+                      Total Packing Cost (£)
+                    </label>
+                    <input
+                      id="totalPackingCost"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={totalPackingCost}
+                      disabled={isBusy}
+                      onWheel={(e) => e.currentTarget.blur()}
+                      onChange={(e) => setTotalPackingCost(e.target.value)}
+                      className={inputClass}
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div>
                 <label htmlFor="packingDescription" className="block text-sm font-medium mb-1">

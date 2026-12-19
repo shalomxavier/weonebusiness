@@ -36,7 +36,7 @@ interface NewRemovalModalProps {
 const PAYMENT_METHODS = [
   { value: 'card', label: 'Card' },
   { value: 'cash', label: 'Cash' },
-  { value: 'both', label: 'Both' },
+  { value: 'both', label: 'Card and Cash' },
 ]
 
 const STATUS_OPTIONS = [

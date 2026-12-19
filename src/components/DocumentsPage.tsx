@@ -4,19 +4,24 @@ import { db } from '../lib/firebase'
 import { Loader2, FileText, Eye, Pencil, Printer } from 'lucide-react'
 import NewDocumentModal, { DOCUMENT_LABELS, DocumentType, RemovalsQuotationRecord } from './NewDocumentModal'
 import InvoiceCategoryModal, { InvoiceCategory } from './InvoiceCategoryModal'
+import ReceiptCategoryModal, { ReceiptCategory } from './ReceiptCategoryModal'
+import RemovalsReceiptModal from './RemovalsReceiptModal'
+import RemovalsInvoiceModal from './RemovalsInvoiceModal'
 import QuotationTypeModal, { QuotationType } from './QuotationTypeModal'
 import UsedGoodsInvoiceModal from './UsedGoodsInvoiceModal'
 import DocumentPdfPreview from './DocumentPdfPreview'
 import { InvoiceDocument, UsedGoodsInvoicePdfDocument } from './UsedGoodsInvoicePdf'
 import { RemovalsQuotationPdfDocument } from './RemovalsQuotationPdf'
+import { RemovalsReceiptPdfDocument, RemovalsReceiptRecord } from './RemovalsReceiptPdf'
 import { downloadRemovalsQuotationPdf } from '../lib/quotationPdf'
 import { downloadUsedGoodsInvoicePdf } from '../lib/invoicePdf'
+import { downloadRemovalsReceiptPdf } from '../lib/receiptPdf'
 
 interface DocumentsPageProps {
   docType: DocumentType
 }
 
-interface BusinessDoc extends InvoiceDocument, RemovalsQuotationRecord {
+interface BusinessDoc extends InvoiceDocument, RemovalsQuotationRecord, RemovalsReceiptRecord {
   status?: string
   sourceInvoiceId?: string
 }
@@ -38,9 +43,13 @@ const STATUS_COLORS: Record<string, string> = {
 export default function DocumentsPage({ docType }: DocumentsPageProps) {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false)
+  const [isReceiptCategoryModalOpen, setIsReceiptCategoryModalOpen] = useState(false)
+  const [isRemovalsReceiptModalOpen, setIsRemovalsReceiptModalOpen] = useState(false)
+  const [isRemovalsInvoiceModalOpen, setIsRemovalsInvoiceModalOpen] = useState(false)
   const [isQuotationTypeModalOpen, setIsQuotationTypeModalOpen] = useState(false)
   const [isUGInvoiceModalOpen, setIsUGInvoiceModalOpen] = useState(false)
   const [invoiceCategory, setInvoiceCategory] = useState<InvoiceCategory | null>(null)
+  const [receiptCategory, setReceiptCategory] = useState<ReceiptCategory | null>(null)
   const [quotationType, setQuotationType] = useState<QuotationType | null>(null)
   const [documents, setDocuments] = useState<BusinessDoc[]>([])
   const [loading, setLoading] = useState(true)
@@ -48,6 +57,7 @@ export default function DocumentsPage({ docType }: DocumentsPageProps) {
   const [previewDoc, setPreviewDoc] = useState<BusinessDoc | null>(null)
   const [editingInvoice, setEditingInvoice] = useState<BusinessDoc | null>(null)
   const [editingQuotation, setEditingQuotation] = useState<BusinessDoc | null>(null)
+  const [editingReceipt, setEditingReceipt] = useState<BusinessDoc | null>(null)
   const [downloadingId, setDownloadingId] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const label = DOCUMENT_LABELS[docType]
@@ -110,6 +120,8 @@ export default function DocumentsPage({ docType }: DocumentsPageProps) {
       setIsCategoryModalOpen(true)
     } else if (docType === 'quotation') {
       setIsQuotationTypeModalOpen(true)
+    } else if (docType === 'receipt') {
+      setIsReceiptCategoryModalOpen(true)
     } else {
       setIsCreateModalOpen(true)
     }
@@ -121,6 +133,19 @@ export default function DocumentsPage({ docType }: DocumentsPageProps) {
     if (category === 'used_goods') {
       setEditingInvoice(null)
       setIsUGInvoiceModalOpen(true)
+    } else if (category === 'removal') {
+      setIsRemovalsInvoiceModalOpen(true)
+    } else {
+      setIsCreateModalOpen(true)
+    }
+  }
+
+  const handleReceiptCategoryContinue = (category: ReceiptCategory) => {
+    setReceiptCategory(category)
+    setIsReceiptCategoryModalOpen(false)
+    if (category === 'removal') {
+      setEditingReceipt(null)
+      setIsRemovalsReceiptModalOpen(true)
     } else {
       setIsCreateModalOpen(true)
     }
@@ -141,9 +166,13 @@ export default function DocumentsPage({ docType }: DocumentsPageProps) {
   const handleCreateModalClose = () => {
     setIsCreateModalOpen(false)
     setIsUGInvoiceModalOpen(false)
+    setIsRemovalsReceiptModalOpen(false)
+    setIsRemovalsInvoiceModalOpen(false)
     setEditingInvoice(null)
     setEditingQuotation(null)
+    setEditingReceipt(null)
     setInvoiceCategory(null)
+    setReceiptCategory(null)
     setQuotationType(null)
   }
 
@@ -153,6 +182,13 @@ export default function DocumentsPage({ docType }: DocumentsPageProps) {
     setEditingQuotation(quotation)
     setQuotationType('removals')
     setIsCreateModalOpen(true)
+  }
+
+  const handleEditReceipt = (receipt: BusinessDoc) => {
+    if (receipt.docType !== 'removals_receipt' || receipt.status !== 'draft') return
+    setActionError(null)
+    setEditingReceipt(receipt)
+    setIsRemovalsReceiptModalOpen(true)
   }
 
   const handleEdit = (invoice: BusinessDoc) => {
@@ -169,6 +205,8 @@ export default function DocumentsPage({ docType }: DocumentsPageProps) {
     try {
       if (invoice.docType === 'removals_quotation') {
         await downloadRemovalsQuotationPdf(invoice)
+      } else if (invoice.docType === 'removals_receipt') {
+        await downloadRemovalsReceiptPdf(invoice)
       } else {
         await downloadUsedGoodsInvoicePdf(invoice)
       }
@@ -315,6 +353,42 @@ export default function DocumentsPage({ docType }: DocumentsPageProps) {
                               <Pencil className="w-4 h-4" />
                             </button>
                           )}
+                          {docType === 'receipt' && doc.docType === 'removals_receipt' && (
+                            <button
+                              type="button"
+                              onClick={() => { setActionError(null); setPreviewDoc(doc) }}
+                              className="p-1.5 rounded-lg text-gray-400 transition-colors hover:bg-white/10 hover:text-white"
+                              title="Preview receipt"
+                              aria-label={`Preview receipt ${doc.receiptNumber || doc.invoiceNumber || ''}`}
+                            >
+                              <Eye className="w-4 h-4" />
+                            </button>
+                          )}
+                          {docType === 'receipt' && doc.docType === 'removals_receipt' && doc.status === 'draft' && (
+                            <button
+                              type="button"
+                              onClick={() => handleEditReceipt(doc)}
+                              className="p-1.5 rounded-lg text-gray-400 transition-colors hover:bg-white/10 hover:text-white"
+                              title="Edit draft receipt"
+                              aria-label={`Edit receipt ${doc.receiptNumber || doc.invoiceNumber || ''}`}
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                          )}
+                          {docType === 'receipt' && doc.docType === 'removals_receipt' && (
+                            <button
+                              type="button"
+                              onClick={() => handleDownload(doc)}
+                              disabled={downloadingId !== null}
+                              className="p-1.5 rounded-lg text-gray-400 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                              title="Download receipt PDF"
+                              aria-label={`Download receipt ${doc.receiptNumber || doc.invoiceNumber || ''} as PDF`}
+                            >
+                              {downloadingId === doc.id
+                                ? <Loader2 className="w-4 h-4 animate-spin" />
+                                : <Printer className="w-4 h-4" />}
+                            </button>
+                          )}
                           {docType === 'quotation' && doc.docType === 'removals_quotation' && (
                             <button
                               type="button"
@@ -351,6 +425,7 @@ export default function DocumentsPage({ docType }: DocumentsPageProps) {
         onClose={handleCreateModalClose}
         docType={docType}
         category={invoiceCategory}
+        receiptCategory={receiptCategory}
         quotationType={quotationType}
         onQuotationTypeChange={setQuotationType}
         editQuotation={editingQuotation}
@@ -359,6 +434,20 @@ export default function DocumentsPage({ docType }: DocumentsPageProps) {
         isOpen={isCategoryModalOpen}
         onClose={() => setIsCategoryModalOpen(false)}
         onContinue={handleCategoryContinue}
+      />
+      <ReceiptCategoryModal
+        isOpen={isReceiptCategoryModalOpen}
+        onClose={() => setIsReceiptCategoryModalOpen(false)}
+        onContinue={handleReceiptCategoryContinue}
+      />
+      <RemovalsReceiptModal
+        isOpen={isRemovalsReceiptModalOpen}
+        onClose={handleCreateModalClose}
+        editReceipt={editingReceipt}
+      />
+      <RemovalsInvoiceModal
+        isOpen={isRemovalsInvoiceModalOpen}
+        onClose={handleCreateModalClose}
       />
       <QuotationTypeModal
         isOpen={isQuotationTypeModalOpen}
@@ -375,9 +464,11 @@ export default function DocumentsPage({ docType }: DocumentsPageProps) {
         document={previewDoc
           ? previewDoc.docType === 'removals_quotation'
             ? <RemovalsQuotationPdfDocument quotation={previewDoc} />
-            : <UsedGoodsInvoicePdfDocument invoice={previewDoc} />
+            : previewDoc.docType === 'removals_receipt'
+              ? <RemovalsReceiptPdfDocument receipt={previewDoc} />
+              : <UsedGoodsInvoicePdfDocument invoice={previewDoc} />
           : null}
-        heading={previewDoc?.docType === 'removals_quotation' ? 'Quotation preview' : 'Invoice preview'}
+        heading={previewDoc?.docType === 'removals_quotation' ? 'Quotation preview' : previewDoc?.docType === 'removals_receipt' ? 'Receipt preview' : 'Invoice preview'}
         title={previewDoc?.quoteNumber || previewDoc?.invoiceNumber || 'Untitled document'}
         onClose={() => setPreviewDoc(null)}
       />

@@ -37,6 +37,8 @@ const styles = StyleSheet.create({
   // Sections
   section: { marginTop: 16 },
   heading: { fontFamily: 'Google Sans', fontWeight: 700, fontSize: 9.5, letterSpacing: 0.6, color: NAVY, paddingBottom: 3, marginBottom: 7, borderBottom: `1 solid ${NAVY}` },
+  // Headings sit directly on the page (not inside a section View) so minPresenceAhead can move them with their content
+  sectionHeading: { fontFamily: 'Google Sans', fontWeight: 700, fontSize: 9.5, letterSpacing: 0.6, color: NAVY, paddingBottom: 3, marginBottom: 7, borderBottom: `1 solid ${NAVY}`, marginTop: 16 },
   // Generic label/value field
   field: { flexDirection: 'row', marginBottom: 2.5 },
   fieldLabel: { width: 96, color: MUTED, fontSize: 8 },
@@ -138,7 +140,7 @@ function DetailRows({ rows }: { rows: { label: string; value: string }[] }) {
   return (
     <>
       {rows.map((row, index) => (
-        <View key={row.label} style={index === rows.length - 1 ? styles.metaRowLast : styles.metaRow} wrap={false}>
+        <View key={`${index}-${row.label}`} style={index === rows.length - 1 ? styles.metaRowLast : styles.metaRow} wrap={false}>
           <Text style={{ ...styles.metaLabel, width: '40%', paddingVertical: 6, paddingHorizontal: 9 }}>{row.label.toUpperCase()}</Text>
           <Text style={{ ...styles.metaValue, paddingVertical: 6, paddingHorizontal: 9 }}>{row.value}</Text>
         </View>
@@ -170,11 +172,17 @@ function CustomNotesList({ items }: { items?: CustomNote[] }) {
   if (!list.length) return null
   return (
     <>
-      <Text style={styles.groupLabel}>Additional details</Text>
-      {list.map((c, i) => (
-        <View key={i}>
-          {!!c.title && <Text style={styles.customTitle}>{c.title}</Text>}
-          {!!c.note && <Text style={styles.customNote}>{c.note}</Text>}
+      <Text style={{ ...styles.groupLabel, marginTop: 0, marginBottom: 0, paddingVertical: 6, paddingHorizontal: 9, borderBottom: `0.5 solid ${BORDER}` }} minPresenceAhead={24}>Additional details</Text>
+      {list.map((c, index) => (
+        <View key={index} style={index === list.length - 1 ? styles.metaRowLast : styles.metaRow} wrap={false}>
+          <Text style={{ ...styles.metaLabel, width: '40%', paddingVertical: 6, paddingHorizontal: 9 }}>{c.title.toUpperCase()}</Text>
+          <View style={{ flex: 1 }}>
+            {c.note.split(/\r\n|\r|\n/).map((line, lineIndex, lines) => (
+              <View key={lineIndex} style={lineIndex === lines.length - 1 ? styles.metaRowLast : styles.metaRow}>
+                <Text style={{ ...styles.metaValue, paddingVertical: 6, paddingHorizontal: 9 }}>{line || ' '}</Text>
+              </View>
+            ))}
+          </View>
         </View>
       ))}
     </>
@@ -217,12 +225,29 @@ function propertyHasContent(features: Feature[], groups: string[][], customs: Cu
   return false
 }
 
+// Repeats on every page a card spans; continuation pages get a "(continued)" suffix.
+// Pagination first calls render without totalPages, then once per final page in page order.
+function CardHeader({ title }: { title: string }) {
+  let startPage: number | undefined
+  return (
+    <Text
+      style={styles.cardHead}
+      fixed
+      render={({ pageNumber, totalPages }) => {
+        if (!totalPages) return title
+        startPage ??= pageNumber
+        return pageNumber > startPage ? `${title} (continued)` : title
+      }}
+    />
+  )
+}
+
 function AddressCard({ title, details }: { title: string; details?: Details }) {
   const desc = propertyDescriptor(details)
   const hasAny = has(details?.address) || has(details?.postcode) || !!desc
   return (
-    <View style={styles.card} wrap={false}>
-      <Text style={styles.cardHead}>{title}</Text>
+    <View style={styles.card}>
+      <CardHeader title={title} />
       <DetailRows rows={hasAny ? [
         { label: 'Address', value: clean(details?.address) },
         { label: 'Postcode', value: clean(details?.postcode) },
@@ -237,20 +262,25 @@ function PropertyCard({
   details,
   features,
   bedroomBathroomGroups,
+  half,
 }: {
   title: string
   details?: Details
   features: Feature[]
   bedroomBathroomGroups: { label: string; notes?: string[] }[]
+  half?: boolean
 }) {
   const groupArrays = bedroomBathroomGroups.map((g) => g.notes || [])
+  const visibleFeatures = [...features, ...roomRows(bedroomBathroomGroups)].filter((f) => showFeature(f.value, f.notes))
   if (!propertyHasContent(features, groupArrays, details?.customNotes || [])) return null
+  // A fixed half width keeps the column size on pages where the other card has already ended
+  const { flex: _flex, ...cardWithoutFlex } = styles.card
   return (
-    <View style={styles.card} wrap={false}>
-      <Text style={styles.cardHead}>{title}</Text>
-      <FeatureList features={[...features, ...roomRows(bedroomBathroomGroups)]} />
+    <View style={half ? { ...cardWithoutFlex, width: '48.69%' } : styles.card}>
+      <CardHeader title={title} />
+      <FeatureList features={visibleFeatures} />
       {!!cleanCustom(details?.customNotes).length && (
-        <View style={{ ...styles.cardBody, borderTop: `0.5 solid ${BORDER}` }}>
+        <View style={visibleFeatures.length ? { borderTop: `0.5 solid ${BORDER}` } : {}}>
           <CustomNotesList items={details?.customNotes} />
         </View>
       )}
@@ -365,8 +395,8 @@ export function RemovalsQuotationPdfDocument({ quotation }: { quotation: Removal
 
         {/* Customer details */}
         {(!!customerFields.length || !!logisticsFields.length) && (
-          <View style={styles.section}>
-            <Text style={styles.heading} minPresenceAhead={40}>CUSTOMER DETAILS</Text>
+          <>
+            <Text style={styles.sectionHeading} minPresenceAhead={45}>CUSTOMER DETAILS</Text>
             <View style={styles.cols}>
               {!!customerFields.length && (
                 <View style={{ flex: 1, borderRadius: 4, overflow: 'hidden', border: `0.6 solid ${BORDER}` }}>
@@ -392,31 +422,32 @@ export function RemovalsQuotationPdfDocument({ quotation }: { quotation: Removal
                 </View>
               )}
             </View>
-          </View>
+          </>
         )}
 
         {/* Move details (addresses) */}
         {hasAddresses && (
-          <View style={styles.section}>
-            <Text style={styles.heading} minPresenceAhead={60}>MOVE DETAILS</Text>
+          <>
+            <Text style={styles.sectionHeading} minPresenceAhead={60}>MOVE DETAILS</Text>
             <View style={styles.cols}>
               <AddressCard title="MOVING FROM" details={from} />
               <AddressCard title="MOVING TO" details={to} />
             </View>
-          </View>
+          </>
         )}
 
         {/* Property details */}
         {hasPropertyDetails && (
-          <View style={styles.section}>
-            <Text style={styles.heading} minPresenceAhead={60}>PROPERTY DETAILS</Text>
-            <View style={styles.cols}>
+          <>
+            <Text style={styles.sectionHeading} minPresenceAhead={60}>PROPERTY DETAILS</Text>
+            <View style={{ ...styles.cols, alignItems: 'flex-start' }}>
               {fromHasProperty && (
                 <PropertyCard
                   title="AT COLLECTION (MOVING FROM)"
                   details={from}
                   features={fromFeat}
                   bedroomBathroomGroups={fromGroups}
+                  half={toHasProperty}
                 />
               )}
               {toHasProperty && (
@@ -425,10 +456,11 @@ export function RemovalsQuotationPdfDocument({ quotation }: { quotation: Removal
                   details={to}
                   features={toFeat}
                   bedroomBathroomGroups={[]}
+                  half={fromHasProperty}
                 />
               )}
             </View>
-          </View>
+          </>
         )}
 
         {/* What's included */}
@@ -451,8 +483,8 @@ export function RemovalsQuotationPdfDocument({ quotation }: { quotation: Removal
 
         {/* Additional services */}
         {hasAdditionalSection && (
-          <View style={styles.section}>
-            <Text style={styles.heading} minPresenceAhead={50}>ADDITIONAL SERVICES</Text>
+          <>
+            <Text style={styles.sectionHeading} minPresenceAhead={30}>ADDITIONAL SERVICES</Text>
             {packing && (
               <>
                 <View style={styles.infoRow}>
@@ -487,7 +519,7 @@ export function RemovalsQuotationPdfDocument({ quotation }: { quotation: Removal
                 <Text style={styles.infoValue}>{clean(quotation.additionalNotes)}</Text>
               </View>
             )}
-          </View>
+          </>
         )}
 
         {/* Totals (always) */}
